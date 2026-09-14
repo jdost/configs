@@ -20,6 +20,10 @@ DOCKER_MOUNT_FLAGS=(
     --volume $APP_DIR/config.toml:/config/config.toml
 )
 
+if [[ ! -d "$LOCAL_DIR" ]]; then
+    mkdir -p "$LOCAL_DIR"
+fi
+
 msg() {
     echo "$*"
 }

@@ -39,7 +39,8 @@ Rectangle {
 
         function onEventsLoaded(events) {
             for (const d in events) {
-                dateCells[d].events = events[d];
+                if (root.dateCells[d])
+                    root.dateCells[d].events = events[d];
             }
         }
     }
@@ -229,12 +230,11 @@ Rectangle {
                             color: {
                                 if (current.getMonth() !== root.month)
                                     return U.rgba(150, 150, 150, events.length > 0 ? 1 : 0.8);
+                                if (current.getFullYear() === root.today[0] && current.getMonth() === root.today[1] && current.getDate() === root.today[2])
+                                    return U.rgba(100, 185, 250, events.length > 0 ? 1 : 0.8);
                                 return U.rgba(250, 250, 250, events.length > 0 ? 1 : 0.8);
                             }
                             font.bold: events.length > 0
-                            font.underline: {
-                                return (current.getFullYear() === root.today[0] && current.getMonth() === root.today[1] && current.getDate() === root.today[2]);
-                            }
                             font.pixelSize: Config.em(0.9)
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter

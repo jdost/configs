@@ -146,6 +146,7 @@ exec docker run \
     --tty \
     --name $NAME-$TASK_NAME \
     --hostname $NAME \
+    --network $DOCKER_NETWORK \
     --env TASK_NAME="$TASK_NAME" \
     --env GIT_BASE="$GIT_BASE" \
     "${DOCKER_MOUNT_FLAGS[@]}" \

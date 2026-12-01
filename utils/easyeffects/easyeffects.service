@@ -1,0 +1,10 @@
+[Unit]
+Description=Pipewire enhancements
+PartOf=wayland.target
+After=quickshell.service
+
+[Service]
+ExecStart=easyeffects --service-mode --hide-window
+
+[Install]
+WantedBy=wayland.target

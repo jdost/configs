@@ -42,10 +42,11 @@ def parse_version(version_str: str) -> Sequence[int]:
         raise
 
     def convert_version(n: str) -> int:
+        cleaned = "".join([c for c in n if c.isnumeric()])
         try:
-            return int(n)
+            return int(cleaned)
         except ValueError:
-            return int(n, 16)
+            return int(cleaned, 16)
 
     return [convert_version(n) for n in version.split(".") + [patch]]
 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Open WebUI
+GenericName=Containerized LLM Chat
+Comment=Containerized LLM Chat
+Exec=open_webui
+Icon=open-webui
+Terminal=false
+Categories=Office;Development;Education
+Keywords=LLM Chat Research openwebui

@@ -13,15 +13,13 @@ from zoneinfo import ZoneInfo
 
 import icalendar
 
-XDG_CONFIG_HOME = Path(
-    os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")
-)
+XDG_CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 XDG_CACHE_HOME = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-XDG_DATA_HOME = Path(
-    os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")
-)
+XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
 MIN_DATE = datetime.now(UTC) - timedelta(days=365)
-LOCALTZ = ZoneInfo.from_file(Path("/etc/localtime").open("rb"))  # get local tz from system
+LOCALTZ = ZoneInfo.from_file(
+    Path("/etc/localtime").open("rb")
+)  # get local tz from system
 
 
 @dataclass
@@ -36,22 +34,26 @@ class Event:
     def from_ical(cls, event: icalendar.Event) -> "Event":
         return cls(
             start=(
-                event.start if isinstance(event.start, datetime)
+                event.start
+                if isinstance(event.start, datetime)
                 else datetime(event.start.year, event.start.month, event.start.day)
             ).astimezone(UTC),
             end=(
-                event.end if isinstance(event.end, datetime)
+                event.end
+                if isinstance(event.end, datetime)
                 else datetime(event.end.year, event.end.month, event.end.day)
             ).astimezone(UTC),
-            uid=event.get('UID'),
-            summary=event.get('SUMMARY'),
-            description=event.get('DESCRIPTION'),
+            uid=event.get("UID"),
+            summary=event.get("SUMMARY"),
+            description=event.get("DESCRIPTION"),
         )
 
     @classmethod
     def from_json(cls, serialization: Dict[str, Any]) -> "Event":
         for k in ["start", "end", "uid", "summary"]:
-            assert k in serialization and isinstance(serialization[k], str), f"{k} missing"
+            assert k in serialization and isinstance(serialization[k], str), (
+                f"{k} missing"
+            )
 
         return cls(
             start=datetime.fromisoformat(serialization["start"]).astimezone(UTC),
@@ -63,15 +65,14 @@ class Event:
 
     @property
     def fingerprint(self) -> str:
-        return hashlib.sha256((
-            f"{self.uid}{self.start.isoformat()}{self.end.isoformat()}{self.summary}"
-        ).encode()).hexdigest()
+        return hashlib.sha256(
+            (
+                f"{self.uid}{self.start.isoformat()}{self.end.isoformat()}{self.summary}"
+            ).encode()
+        ).hexdigest()
 
     def __repr__(self) -> str:
-        return (
-            f"<Event: {self.start.strftime('%Y-%M-%d %H:%M')} "
-            f"- {self.summary}>"
-        )
+        return f"<Event: {self.start.strftime('%Y-%m-%d %H:%M')} - {self.summary}>"
 
     def to_json(self) -> Dict[str, Any]:
         return {
@@ -96,7 +97,7 @@ class RemoteCalendar:
 
     def load(self) -> None:
         with self.calendar() as cal:
-            for ics_event in cal.walk('VEVENT'):
+            for ics_event in cal.walk("VEVENT"):
                 # Just filter out anything older than a year
                 if isinstance(ics_event.start, datetime):
                     if ics_event.start < MIN_DATE:
@@ -123,7 +124,10 @@ class LocalCache:
         self._key = remote_url
 
         if self.FILE.exists():
-            calendars = json.load(self.FILE.open())
+            try:
+                calendars = json.load(self.FILE.open())
+            except json.decoder.JSONDecodeError:
+                calendars = {}
             for serialized_event in calendars.get(self._key, []):
                 event = Event.from_json(serialized_event)
                 if event.start >= MIN_DATE:
@@ -148,9 +152,7 @@ class CalCurseCalendar:
         self.dirty = False
         apts_file = self.DIR / "apts"
         if apts_file.exists():
-            self.apts = set(
-                (self.DIR / "apts").read_text().strip().split("\n")
-            )
+            self.apts = set((self.DIR / "apts").read_text().strip().split("\n"))
         else:
             apts_file.parent.mkdir(parents=True, exist_ok=True)
             apts_file.touch()

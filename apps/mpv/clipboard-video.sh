@@ -26,7 +26,7 @@ else
         target=$(xclip -out -selection clipboard)
     fi
     msg() {
-        notify-send --app-name=streamlink --expire-time=3000 "Clipboard Video Helper" "$*";
+        notify-send --app-name=streamlink --transient --expire-time=3000 "Clipboard Video Helper" "$*";
     }
 fi
 
@@ -63,6 +63,7 @@ else
         if [[ "$icon" == "streamlink" ]]; then
             icon="gnome-twitch"
         fi
+
         sleep 0
         notify-send \
             --app-name=$icon \

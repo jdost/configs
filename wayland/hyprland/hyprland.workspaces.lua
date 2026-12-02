@@ -8,7 +8,9 @@ local workspaceRoutes = {
         ["Discord"] = "WebCord"
     },
     ["notes"] = {
-        ["Obsidian"] = "obsidian"
+        ["Chatbox"] = "xyz.chatboxapp.app",
+        ["Obsidian"] = "obsidian",
+        ["Open WebUI"] = "open-webui"
     },
     ["games"] = {
         ["PrismLauncher"] = "org.prismlauncher.PrismLauncher",

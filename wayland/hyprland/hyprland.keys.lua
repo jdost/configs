@@ -67,12 +67,17 @@ hl.bind(
     mainMod .. " + Tab",
     function ()
         local workspace = hl.get_active_workspace()
+        local window = hl.get_active_window()
+        local in_fullscreen = window and window.fullscreen == 1
         if workspace.tiled_layout == "monocle" then
             hl.dispatch(hl.dsp.layout("cyclenext"))
         elseif workspace.tiled_layout == "scrolling" then
             hl.dispatch(hl.dsp.layout("focus r"))
         else
             hl.dispatch(hl.dsp.window.cycle_next())
+            if in_fullscreen then
+                hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle"}))
+            end
         end
     end,
     { description = "Cycle to next window" }

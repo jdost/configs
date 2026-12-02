@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
@@ -37,6 +38,13 @@ Rectangle {
             }
             y: 5
             implicitSize: Config.em(2.2)
+
+            layer.enabled: U.isSymbolic(icon.source)
+            layer.effect: MultiEffect {
+                brightness: 1.0
+                colorization: 1.0
+                colorizationColor: "#dfdfdf"
+            }
         }
 
         Column {

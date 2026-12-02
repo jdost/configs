@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
@@ -34,7 +35,7 @@ Scope {
     Connections {
         function onOutputVolumeChanged() {
             if (isLoading)
-                return ;
+                return;
 
             isVolume = true;
             isVisible = true;
@@ -50,7 +51,7 @@ Scope {
 
         function onOutputIsMutedChanged() {
             if (isLoading)
-                return ;
+                return;
 
             isVolume = true;
             isVisible = true;
@@ -73,7 +74,7 @@ Scope {
         Connections {
             function onLevelChanged() {
                 if (isLoading)
-                    return ;
+                    return;
 
                 isVolume = false;
                 isVisible = true;
@@ -87,7 +88,6 @@ Scope {
 
             target: BrightnessService
         }
-
     }
 
     LazyLoader {
@@ -145,6 +145,13 @@ Scope {
                             else
                                 return Quickshell.iconPath(`display-brightness-${level}-symbolic`);
                         }
+
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            brightness: 1.0
+                            colorization: 1.0
+                            colorizationColor: "#dfdfdf"
+                        }
                     }
 
                     Rectangle {
@@ -179,23 +186,14 @@ Scope {
                                 NumberAnimation {
                                     duration: 150
                                 }
-
                             }
-
                         }
-
                     }
-
                 }
-
             }
 
             // An empty click mask prevents the window from blocking mouse events.
-            mask: Region {
-            }
-
+            mask: Region {}
         }
-
     }
-
 }

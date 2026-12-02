@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs
@@ -18,7 +19,6 @@ Row {
         TrayIcon {
             required property SystemTrayItem modelData
         }
-
     }
 
     component TrayIcon: Rectangle {
@@ -39,6 +39,13 @@ Row {
             height: Config.em(1)
             smooth: true
             width: Config.em(1)
+
+            layer.enabled: U.isSymbolic(icon.source)
+            layer.effect: MultiEffect {
+                brightness: 1.0
+                colorization: 1.0
+                colorizationColor: "#dfdfdf"
+            }
         }
 
         MouseArea {
@@ -64,7 +71,7 @@ Row {
             onExited: {
                 hovered = false;
             }
-            onClicked: function(event) {
+            onClicked: function (event) {
                 if (event.button === Qt.LeftButton) {
                     if (modelData.onlyMenu)
                         return openMenu(event);
@@ -114,7 +121,6 @@ Row {
                     to: 1
                     duration: 250
                 }
-
             }
 
             exit: Transition {
@@ -125,9 +131,7 @@ Row {
                     to: 0
                     duration: 250
                 }
-
             }
-
         }
 
         QsMenuAnchor {
@@ -140,9 +144,6 @@ Row {
                 item: root
                 edges: Edges.Bottom
             }
-
         }
-
     }
-
 }

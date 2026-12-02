@@ -84,7 +84,7 @@ Variants {
                 id: listView
 
                 height: contentHeight
-                spacing: 10
+                spacing: 0
                 model: notifications
 
                 anchors {
@@ -97,39 +97,10 @@ Variants {
                     enabled: Config.animations
                     NumberAnimation {
                         property: "x"
-                        from: 400
+                        from: listView.width
                         to: 0
-                        duration: 400
-                    }
-                }
-
-                remove: Transition {
-                    enabled: Config.animations
-                    ParallelAnimation {
-                        onFinished: {
-                            if (notifications.count === 0)
-                                isEmpty = true;
-                        }
-
-                        NumberAnimation {
-                            property: "y"
-                            to: -300
-                            duration: 400
-                        }
-
-                        NumberAnimation {
-                            property: "opacity"
-                            to: 0
-                            duration: 300
-                        }
-                    }
-                }
-
-                displaced: Transition {
-                    enabled: Config.animations
-                    NumberAnimation {
-                        property: "y"
-                        duration: 1400
+                        duration: 300
+                        easing.type: Easing.OutCubic
                     }
                 }
 
@@ -140,9 +111,52 @@ Variants {
                     required property int index
                     property bool isRemoved: false
 
+                    clip: true
                     color: "transparent"
-                    implicitHeight: base.height
+                    implicitHeight: base.height + 10
                     implicitWidth: listView.width
+
+                    ListView.onRemove: {
+                        if (Config.animations)
+                            removeAnim.start();
+                    }
+
+                    SequentialAnimation {
+                        id: removeAnim
+
+                        PropertyAction {
+                            target: container
+                            property: "ListView.delayRemove"
+                            value: true
+                        }
+                        ParallelAnimation {
+                            NumberAnimation {
+                                target: base
+                                property: "y"
+                                to: -base.height
+                                duration: 550
+                                easing.type: Easing.InOutCubic
+                            }
+                            NumberAnimation {
+                                target: container
+                                property: "implicitHeight"
+                                to: 0
+                                duration: 550
+                                easing.type: Easing.InOutCubic
+                            }
+                        }
+                        ScriptAction {
+                            script: {
+                                if (notifications.count === 0)
+                                    root.isEmpty = true;
+                            }
+                        }
+                        PropertyAction {
+                            target: container
+                            property: "ListView.delayRemove"
+                            value: false
+                        }
+                    }
 
                     NotificationPopup {
                         id: base

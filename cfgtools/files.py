@@ -1,5 +1,8 @@
 import os
+import struct
 import subprocess
+import tempfile
+import urllib
 from pathlib import Path
 from typing import Optional, Union
 
@@ -45,6 +48,7 @@ class File(RegisteredFileAction):
     """Basic symlinked file definition, you probably want one of the more
     specialized options defined in here.
     """
+
     src: Path
     dst: Path
     force: bool = False
@@ -124,6 +128,7 @@ class EnvironmentFile(File):
     """User environment file, this file should set environment variables
     for the user's session.
     """
+
     def __init__(self, src_name: str, name: Optional[str] = None):
         dst_name = name if name else basename(src_name)
         super().__init__(
@@ -136,7 +141,9 @@ class UserProfile(File):
     """User profile module, this file will be loaded as part of the general
     "profile" stage for shells/systems.
     """
+
     DIR = HOME / ".local/profile.d"
+
     def __init__(self, src_name: str, name: Optional[str] = None):
         dst_name = name if name else src_name
         super().__init__(
@@ -149,11 +156,11 @@ class UserBin(File):
     """User executable/bin definition, this file will end up in the user's
     $PATH.
     """
+
     DIR = HOME / ".local/bin"
 
     def __init__(self, src: InputType, name: str):
-        """Put the `{src}` file in the user's path under the {name} value.
-        """
+        """Put the `{src}` file in the user's path under the {name} value."""
         super().__init__(src=src, dst=(UserBin.DIR / name))
 
 
@@ -232,6 +239,109 @@ class Folder(RegisteredFileAction):
         if self.permissions != Folder.UNSET_PERMISSIONS:
             return f"{self.__class__} {self.location} ({self.permissions})"
         return f"{self.__class__} {self.location}"
+
+
+class Icon(RegisteredFileAction):
+    """Icon downloaded from a URL and installed into the system hicolor theme:
+        {DIR}/{W}x{H}/{category}/{name}.png   (PNG, size read from the header)
+        {DIR}/scalable/{category}/{name}.svg  (SVG)
+
+    The format is detected from the downloaded content, not the URL. Only PNG
+    and SVG are supported, as those are what the icon theme spec expects.
+    """
+
+    DIR = Path("/usr/share/icons/hicolor")
+    PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+    TIMEOUT = 30
+
+    def __init__(
+        self,
+        name: str,
+        url: str,
+        size: Optional[int] = None,
+    ):
+        """
+        Install the icon at `url` as `{name}`. `size` overrides the pixel size
+        detected from a PNG (ignored for SVG). `category` is the icon theme
+        context directory ("apps", "mimetypes", ...). Setting `force` will
+        overwrite an existing, different icon.
+        """
+        self.url = url
+        # allow `name` to include the extension, the real one is detected
+        self.name = name
+        self.size = size
+
+        super().__init__()
+
+    def fetch(self) -> bytes:
+        with urllib.request.urlopen(self.url, timeout=self.TIMEOUT) as resp:
+            return resp.read()
+
+    def destination(self, data: bytes) -> Path:
+        """Determine the install path from the content of the icon."""
+        if data.startswith(self.PNG_MAGIC):
+            # 8 byte signature, 4 byte length, "IHDR", then width/height as
+            #   big-endian uint32s
+            if data[12:16] != b"IHDR" or len(data) < 24:
+                raise ValueError(f"{self.url} is a malformed PNG")
+            width, height = struct.unpack(">II", data[16:24])
+            if self.size is None:
+                if width != height:
+                    raise ValueError(
+                        f"{self.url} is not square ({width}x{height}), "
+                        "icon sizes must be square"
+                    )
+                size = width
+            else:
+                size = self.size
+            return self.DIR / f"{size}x{size}" / "apps" / f"{self.name}.png"
+
+        if b"<svg" in data[:4096]:
+            return self.DIR / "scalable" / "apps" / f"{self.name}.svg"
+
+        raise ValueError(f"{self.url} is not a PNG or SVG file")
+
+    def dry_run(self) -> None:
+        data = self.fetch()
+        dst = self.destination(data)
+
+        if dst.exists():
+            if dst.read_bytes() == data:
+                # noop - icon already installed
+                return
+
+            raise LocalConflict(dst)
+
+        print(f"$ curl -o {dst} {self.url}")
+
+    def apply(self) -> None:
+        data = self.fetch()
+        dst = self.destination(data)
+
+        if dst.exists():
+            if dst.read_bytes() == data:
+                # noop - icon already installed
+                return
+
+            raise LocalConflict(dst)
+
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            dst.chmod(0o644)
+            print(f"Icon: {self.url} -> {dst}")
+        except PermissionError:
+            print(f"Icon (as root): {self.url} -> {dst}")
+            with tempfile.NamedTemporaryFile(suffix=dst.suffix) as tmp:
+                tmp.write(data)
+                tmp.flush()
+                subprocess.run(
+                    ["sudo", "install", "-D", "-m", "644", tmp.name, str(dst)],
+                    check=True,
+                )
+
+    def __repr__(self) -> str:
+        return f"{self.__class__} {self.url} -> {self.DIR}/.../{self.name}"
 
 
 def setup(dry_run: bool = False) -> None:

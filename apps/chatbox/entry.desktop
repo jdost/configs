@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ChatBox
+GenericName=Containerized LLM Chat
+Comment=Containerized LLM Chat
+Exec=chatbox
+Icon=chatbox
+Terminal=false
+Categories=Office;Development;Education
+Keywords=LLM Chat Research

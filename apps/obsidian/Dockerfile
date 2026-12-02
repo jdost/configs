@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/var/cache/apt \
         /usr/share/man \
         /usr/share/doc
 
-ARG VERSION="1.8.7"
+ARG VERSION="1.15.1"
 ARG APPIMAGE_RELEASE_URI="https://github.com/obsidianmd/obsidian-releases/releases/download"
 
 RUN wget --quiet -O "/tmp/obsidian.appimage" \

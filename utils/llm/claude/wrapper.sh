@@ -22,6 +22,11 @@ else
   RUN_DIR=$( pwd )
 fi
 MOUNT_DIR=$( echo $RUN_DIR | md5sum - | cut -d' ' -f1)
+# Use the llm network if it's available
+DOCKER_NETWORK=bridge
+if docker network ls --format 'table {{.Name}}' | grep "llm" &>/dev/null; then
+    DOCKER_NETWORK=llm
+fi
 
 msg() {
     echo "$*"
@@ -107,6 +112,7 @@ exec docker run \
     --tty \
     --name $NAME-$MOUNT_DIR \
     --hostname $NAME \
+    --network $DOCKER_NETWORK \
     "${DOCKER_MOUNT_FLAGS[@]}" \
     --volume ${RUN_DIR}:/code/$MOUNT_DIR$MOUNT_SUFFIX \
     --workdir /code/$MOUNT_DIR \

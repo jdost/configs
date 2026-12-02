@@ -37,6 +37,7 @@ msg() {
         notify-send \
             --app-name=$NAME \
             --expire-time=1500 \
+            --transient \
             "Docker App: $NAME" \
             "$*"
     fi

@@ -8,6 +8,10 @@ Rectangle {
     property var dateCells: ({})
     readonly property int day: 24 * 60 * 60 * 1000
     readonly property var monthNames: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January"]
+    property list<int> today: {
+        var today = new Date();
+        return [today.getFullYear(), today.getMonth(), today.getDate()];
+    }
     property int month: {
         return (new Date()).getMonth();
     }
@@ -228,6 +232,9 @@ Rectangle {
                                 return U.rgba(250, 250, 250, events.length > 0 ? 1 : 0.8);
                             }
                             font.bold: events.length > 0
+                            font.underline: {
+                                return (current.getFullYear() === root.today[0] && current.getMonth() === root.today[1] && current.getDate() === root.today[2]);
+                            }
                             font.pixelSize: Config.em(0.9)
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter

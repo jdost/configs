@@ -5,6 +5,7 @@ from cfgtools.files import File, InputType, UserBin, XDGConfigFile, normalize
 from cfgtools.hooks import after
 from cfgtools.system.arch import AUR
 from cfgtools.utils import hide_xdg_entry
+from wayland.hyprland import HyprlandSettings
 
 NAME = normalize(__name__)
 
@@ -14,7 +15,9 @@ files = [
     XDGConfigFile(f"{NAME}/themes/icons_launcher.rasi"),
     XDGConfigFile(f"{NAME}/themes/askpass.rasi"),
     UserBin(f"{NAME}/askpass.sh", "rofi-askpass"),
+    HyprlandSettings(f"{NAME}/hyprland.lua", "rofi"),
 ]
+
 
 class RofiModule(File):
     config_dir: Path = XDGConfigFile.DIR / "rofi/config.d"
@@ -33,12 +36,9 @@ def build_configd_file() -> None:
 
     for f in RofiModule.config_dir.iterdir():
         if f.is_file():
-            contents.append(
-                f"@import \"{str(f.relative_to(rofi_config_dir))[:-5]}\""
-            )
+            contents.append(f'@import "{str(f.relative_to(rofi_config_dir))[:-5]}"')
 
     (rofi_config_dir / "config.d.rasi").write_text("\n".join(contents))
-
 
 
 @after

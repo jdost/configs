@@ -1,0 +1,58 @@
+# MCPJungle Docker Compose configuration for individual users.
+# Use this compose file if you want to run MCPJungle locally for your personal MCP management & Gateway.
+# The mcpjungle server runs in development mode.
+services:
+  db:
+    image: postgres:17
+    container_name: mcpjungle-db
+    environment:
+      POSTGRES_USER: mcpjungle
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: mcpjungle
+    networks:
+      - llm
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=${DB_PASSWORD} pg_isready -U mcpjungle"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  mcpjungle:
+    image: ghcr.io/mcpjungle/mcpjungle:${MCPJUNGLE_IMAGE_TAG:-latest-stdio}
+    container_name: mcpjungle-server
+    ports: []
+      # Uncomment to serve the dashboard, otherwise use CLI
+      #- "8080:8080"
+    environment:
+      DATABASE_URL: postgres://mcpjungle:${DB_PASSWORD}@db:5432/mcpjungle
+      SERVER_MODE: development
+      OTEL_ENABLED: false
+      MCP_SERVER_INIT_REQ_TIMEOUT_SEC: ${MCP_SERVER_INIT_REQ_TIMEOUT_SEC:-10}
+      HOME: /data
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - llm
+    volumes:
+      - server_data:/data
+    restart: always
+
+  groundhog:
+    image: ghcr.io/dmytrome/groundhog:latest
+    container_name: groudhog
+    networks:
+      - llm
+    restart: always
+    shm_size: 512m
+
+networks:
+  llm:
+    external: true
+
+volumes:
+  db_data:
+  server_data:

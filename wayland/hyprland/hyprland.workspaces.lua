@@ -9,7 +9,7 @@ local workspaceRoutes = {
     },
     ["notes"] = {
         ["Chatbox"] = "xyz.chatboxapp.app",
-        ["Obsidian"] = "obsidian",
+        ["Obsidian"] = "md.obsidian.Obsidian",
         ["Open WebUI"] = "open-webui"
     },
     ["games"] = {

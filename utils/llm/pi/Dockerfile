@@ -30,7 +30,7 @@ RUN userdel ubuntu \
 ENV PATH=/home/agent/.local/bin:$PATH
 
 # OMP CLI
-ARG OMP_VERSION=18.18.6
+ARG OMP_VERSION=19.4.4
 ARG ARCHITECTURE=x64
 
 RUN curl -fL -o /tmp/omp \
@@ -42,7 +42,11 @@ RUN curl -fL -o /tmp/omp \
 RUN mkdir -p /config/pi/ && chown -R $UID:$GID /config/pi \
    && ln -s /config/pi /home/agent/.omp
 
+# Envvar only settings
+ENV PI_NO_TITLE=1 \
+    COLORTERM=truecolor
+
 USER $UID:$GID
 WORKDIR /code
 
-CMD ["opencode"]
+CMD ["omp"]

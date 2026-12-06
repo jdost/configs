@@ -78,6 +78,7 @@ exec docker run \
     --interactive \
     --name $NAME \
     --network llm \
+    --publish 68080:8080 \
     --volume $CONFIG_DIR:/config \
     --volume $CACHE_DIR:/cache \
     --volume $DROP_DIR:/workspace \

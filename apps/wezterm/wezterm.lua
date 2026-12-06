@@ -57,6 +57,7 @@ return {
         {key="n", mods="CTRL|SHIFT", action = wezterm.action.SpawnTab("DefaultDomain")},
     },
     macos_window_background_blur = 15,
+    mux_enable_ssh_agent = false,
     use_fancy_tab_bar = true,
     window_background_opacity = 0.65,
 }

@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs
-import "./Icons"
+import qs.Common
 
 Row {
     id: container

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs
+import qs.Common
 import qs.Popups
 import qs.Services
 
@@ -15,13 +16,16 @@ Item {
         spacing: 0
 
         Repeater {
-            model: [{
-                "volume": VolumeService.outputVolume,
-                "isMuted": VolumeService.outputIsMuted
-            }, {
-                "volume": VolumeService.inputVolume,
-                "isMuted": VolumeService.inputIsMuted
-            }]
+            model: [
+                {
+                    "volume": VolumeService.outputVolume,
+                    "isMuted": VolumeService.outputIsMuted
+                },
+                {
+                    "volume": VolumeService.inputVolume,
+                    "isMuted": VolumeService.inputIsMuted
+                }
+            ]
 
             delegate: Column {
                 id: container
@@ -39,19 +43,24 @@ Item {
                 Repeater {
                     id: levelDots
 
-                    model: [{
-                        "max": 1,
-                        "color": U.rgb(0, 255, 0)
-                    }, {
-                        "max": 0.75,
-                        "color": U.rgb(255, 255, 0)
-                    }, {
-                        "max": 0.5,
-                        "color": U.rgb(255, 102, 0)
-                    }, {
-                        "max": 0.25,
-                        "color": U.rgb(255, 0, 0)
-                    }]
+                    model: [
+                        {
+                            "max": 1,
+                            "color": U.rgb(0, 255, 0)
+                        },
+                        {
+                            "max": 0.75,
+                            "color": U.rgb(255, 255, 0)
+                        },
+                        {
+                            "max": 0.5,
+                            "color": U.rgb(255, 102, 0)
+                        },
+                        {
+                            "max": 0.25,
+                            "color": U.rgb(255, 0, 0)
+                        }
+                    ]
 
                     delegate: Rectangle {
                         required property var modelData
@@ -84,13 +93,9 @@ Item {
                         radius: 10
                         width: Config.em(0.12)
                     }
-
                 }
-
             }
-
         }
-
     }
 
     MouseArea {
@@ -120,5 +125,4 @@ Item {
             return `Volume: ${(VolumeService.outputVolume * 100).toFixed(2)}%`;
         }
     }
-
 }

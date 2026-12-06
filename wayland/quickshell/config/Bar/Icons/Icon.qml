@@ -1,5 +1,6 @@
 import QtQuick
 import qs
+import qs.Common
 
 Item {
     id: base

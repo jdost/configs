@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.Common
 import qs.Services
 import qs.Sidebar
-import "./Icons"
 
 Rectangle {
     id: root

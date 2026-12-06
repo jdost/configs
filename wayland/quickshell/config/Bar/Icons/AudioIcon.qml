@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import qs
 import qs.Popups
@@ -100,14 +99,7 @@ Item {
         anchors.fill: base
         hoverEnabled: true
         onClicked: {
-            tooltip.visible = popup.shown;
             popup.toggle();
-        }
-        onEntered: {
-            tooltip.visible = true;
-        }
-        onExited: {
-            tooltip.visible = false;
         }
     }
 
@@ -117,52 +109,16 @@ Item {
         timeout: 10000
     }
 
-    ToolTip {
-        id: tooltip
+    BarTooltip {
+        anchorItem: base
+        centerX: mouse.mouseX
+        show: mouse.containsMouse && !popup.shown
+        text: {
+            if (VolumeService.outputIsMuted)
+                return "Volume: Muted";
 
-        delay: 500
-        padding: 4
-        popupType: Popup.Native
-        y: Config.em(1.5)
-
-        contentItem: Text {
-            text: {
-                if (VolumeService.outputIsMuted)
-                    return "Volume: Muted";
-
-                return `Volume: ${(VolumeService.outputVolume * 100).toFixed(2)}%`;
-            }
-            color: U.rgba(17, 17, 17, 1)
-            font.pixelSize: Config.em(0.7)
+            return `Volume: ${(VolumeService.outputVolume * 100).toFixed(2)}%`;
         }
-
-        background: Rectangle {
-            radius: 15
-            color: U.rgba(212, 212, 212, 0.65)
-        }
-
-        enter: Transition {
-            enabled: Config.animations
-            NumberAnimation {
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: 250
-            }
-
-        }
-
-        exit: Transition {
-            enabled: Config.animations
-            NumberAnimation {
-                property: "opacity"
-                from: 1
-                to: 0
-                duration: 250
-            }
-
-        }
-
     }
 
 }

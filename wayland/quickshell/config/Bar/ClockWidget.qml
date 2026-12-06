@@ -1,10 +1,10 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs
 import qs.Services
 import qs.Sidebar
+import "./Icons"
 
 Rectangle {
     id: root
@@ -83,12 +83,6 @@ Rectangle {
                 reminder.exec(["notify-send", "--icon=calendar", "--transient", "--expire-time=5000", CalcurseService.nextAppointmentName, body]);
             }
         }
-        onEntered: {
-            tooltip.open();
-        }
-        onExited: {
-            tooltip.close();
-        }
     }
 
     // Notification "Process" that get's set via `exec`
@@ -98,44 +92,11 @@ Rectangle {
         running: false
     }
 
-    ToolTip {
-        id: tooltip
-
-        delay: 500
-        padding: 4
-        popupType: Popup.Native
-        y: 1.5 * root.height
-
-        contentItem: Text {
-            text: Qt.formatDateTime(clock.date, "ddd MM/dd/yyyy")
-            color: U.rgba(17, 17, 17, 1)
-            font.pixelSize: Config.em(0.7)
-        }
-
-        background: Rectangle {
-            radius: 15
-            color: U.rgba(212, 212, 212, 0.65)
-        }
-
-        enter: Transition {
-            enabled: Config.animations
-            NumberAnimation {
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: 250
-            }
-        }
-
-        exit: Transition {
-            enabled: Config.animations
-            NumberAnimation {
-                property: "opacity"
-                from: 1
-                to: 0
-                duration: 250
-            }
-        }
+    BarTooltip {
+        anchorItem: root
+        centerX: mouse.mouseX
+        show: mouse.containsMouse
+        text: Qt.formatDateTime(clock.date, "ddd MM/dd/yyyy")
     }
 
     SystemClock {

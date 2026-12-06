@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import qs
 
 Item {
@@ -38,62 +37,13 @@ Item {
                     base.onClicked();
                 }
             }
-            onEntered: {
-                if (tooltip.isEnabled)
-                    tooltip.visible = true;
-            }
-            onExited: {
-                if (tooltip.isEnabled)
-                    tooltip.visible = false;
-            }
         }
 
-        ToolTip {
-            id: tooltip
-
-            property bool isEnabled: base.tooltipEnabled
-
-            anchors.centerIn: icon
-            delay: 500
-            padding: 4
-            popupType: Popup.Native
-            y: Config.em(1.5)
-
-            onIsEnabledChanged: function () {
-                if (!isEnabled)
-                    tooltip.visible = false;
-            }
-
-            contentItem: Text {
-                color: U.rgba(17, 17, 17, 1)
-                font.pixelSize: Config.em(0.7)
-                text: base.tooltip
-            }
-
-            background: Rectangle {
-                color: U.rgba(212, 212, 212, 0.65)
-                radius: 15
-            }
-
-            enter: Transition {
-                enabled: Config.animations
-                NumberAnimation {
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 250
-                }
-            }
-
-            exit: Transition {
-                enabled: Config.animations
-                NumberAnimation {
-                    property: "opacity"
-                    from: 1
-                    to: 0
-                    duration: 250
-                }
-            }
+        BarTooltip {
+            anchorItem: icon
+            centerX: mouse.mouseX
+            show: mouse.containsMouse && base.tooltipEnabled
+            text: base.tooltip
         }
     }
 }

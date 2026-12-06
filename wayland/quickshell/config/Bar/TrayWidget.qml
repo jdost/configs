@@ -1,9 +1,9 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs
+import "./Icons"
 
 Row {
     id: container
@@ -85,52 +85,18 @@ Row {
             }
         }
 
-        ToolTip {
-            id: tooltip
+        BarTooltip {
+            anchorItem: root
+            centerX: cursor.mouseX
+            show: cursor.hovered
+            text: {
+                if (!modelData.tooltipTitle || modelData.tooltipTitle.length === 0)
+                    return modelData.tooltipDescription ? modelData.tooltipDescription : "";
 
-            delay: 500
-            padding: 4
-            popupType: Popup.Native
-            visible: cursor.hovered
-            y: 1.5 * root.height
+                if (modelData.tooltipDescription && modelData.tooltipDescription.length > 0)
+                    return `${modelData.tooltipTitle} - ${modelData.tooltipDescription}`;
 
-            contentItem: Text {
-                text: {
-                    if (!modelData.tooltipTitle || modelData.tooltipTitle.length === 0)
-                        return modelData.tooltipDescription ? modelData.tooltipDescription : "";
-
-                    if (modelData.tooltipDescription && modelData.tooltipDescription.length > 0)
-                        return `${modelData.tooltipTitle} - ${modelData.tooltipDescription}`;
-
-                    return modelData.tooltipTitle;
-                }
-                color: U.rgba(17, 17, 17, 1)
-                font.pixelSize: Config.em(0.7)
-            }
-
-            background: Rectangle {
-                radius: 15
-                color: U.rgba(212, 212, 212, 0.65)
-            }
-
-            enter: Transition {
-                enabled: Config.animations
-                NumberAnimation {
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 250
-                }
-            }
-
-            exit: Transition {
-                enabled: Config.animations
-                NumberAnimation {
-                    property: "opacity"
-                    from: 1
-                    to: 0
-                    duration: 250
-                }
+                return modelData.tooltipTitle;
             }
         }
 

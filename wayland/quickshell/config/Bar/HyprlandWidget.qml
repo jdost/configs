@@ -18,14 +18,42 @@ Row {
         "video": "",
         "notes": "ﴬ"
     }
-    readonly property var occupied: {
-        const occ = {
-        };
-        for (const ws of Hyprland.workspaces.values) occ[ws.id] = ws.lastIpcObject.windows > 0
-        return occ;
+
+    // HyprlandWorkspace.activate() dispatches by display name. Workspaces here
+    // use a rule `default_name` ("term", "web", ...), and a bare name now
+    // resolves to a *named* workspace, which would create a stray one. Always
+    // focus by numeric id instead.
+    function focusWorkspace(id: int): void {
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
     }
 
-    function iconLookup(name: string) : string {
+    Timer {
+        id: refreshTimer
+
+        interval: 100
+        onTriggered: Hyprland.refreshWorkspaces()
+    }
+
+    Connections {
+        function onRawEvent(event) {
+            switch (event.name) {
+            case "focusedmon":
+                Hyprland.refreshMonitors();
+                break;
+            case "openwindow":
+            case "closewindow":
+            case "movewindowv2":
+            case "createworkspacev2":
+            case "moveworkspacev2":
+                refreshTimer.restart();
+                break;
+            }
+        }
+
+        target: Hyprland
+    }
+
+    function iconLookup(name: string): string {
         return icons[name] || icons["DEFAULT"];
     }
 
@@ -47,10 +75,10 @@ Row {
             property bool hover: false
             property bool isActive: modelData.active
             property bool isFocused: modelData.focused
-            property bool isOccupied: modelData.toplevels.values.length > 0
+            property bool isOccupied: (modelData.lastIpcObject.windows || 0) > 0
             property bool isUrgent: modelData.urgent
 
-            visible: (modelData !== null && modelData.id >= 0 && modelData.monitor !== null && modelData.monitor.name === screen.name)
+            visible: (modelData !== null && modelData.id > 0 && modelData.monitor !== null && modelData.monitor.name === screen.name)
             color: {
                 if (isUrgent)
                     return U.rgba(221, 136, 33, 1);
@@ -98,9 +126,9 @@ Row {
                     cursorShape: isFocused ? Qt.ArrowCursor : Qt.PointingHandCursor
                     onClicked: {
                         if (isFocused)
-                            return ;
+                            return;
 
-                        root.modelData.activate();
+                        focusWorkspace(root.modelData.id);
                     }
                     onEntered: {
                         root.hover = true;
@@ -109,7 +137,6 @@ Row {
                         root.hover = false;
                     }
                 }
-
             }
 
             Behavior on color {
@@ -118,11 +145,7 @@ Row {
                     target: root
                     duration: 200
                 }
-
             }
-
         }
-
     }
-
 }

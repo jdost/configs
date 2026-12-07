@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.Services
 
 Variants {
     model: Quickshell.screens
@@ -24,6 +25,11 @@ Variants {
                 top: true
                 left: true
                 right: true
+            }
+
+            IdleInhibitor {
+                enabled: IdleService.inhibited
+                window: bar
             }
 
             RowLayout {

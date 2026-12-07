@@ -17,5 +17,6 @@ Rectangle {
         BluetoothToggle {}
         WifiToggle {}
         AnimationsToggle {}
+        IdleToggle {}
     }
 }

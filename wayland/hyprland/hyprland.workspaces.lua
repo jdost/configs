@@ -37,7 +37,11 @@ function setupWorkspaces(monitors, workspaces)
         monitorWorkspaces[targetMonitor.output] = monitorWorkspaces[targetMonitor.output] + 1
         local layoutOpts = {}
         if ((targetMonitor.transform or 0) % 2 == 1) then
-            layoutOpts = { orientation = "top" }
+            if (workspace.layout == "scrolling") then
+                layoutOpts["direction"] = "down"
+            else
+                layoutOpts["orientation"] = "top"
+            end
         end
         hl.workspace_rule({
             workspace = id,
@@ -47,6 +51,14 @@ function setupWorkspaces(monitors, workspaces)
             layout = workspace.layout,
             layout_opts = layoutOpts
         })
+        if (workspace.column_width) then
+            -- layout_opts only supports `direction` for scrolling, so set the starting width per window
+            hl.window_rule({
+                name = "scrolling.column-width override: " .. workspace.name,
+                match = { workspace = tostring(id) },
+                scrolling_width = workspace.column_width
+            })
+        end
         if (workspace.persistent) then
             table.insert(persisted, id)
         end

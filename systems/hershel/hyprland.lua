@@ -31,11 +31,11 @@ for i, monitor in pairs(monitors) do
 end
 -- Workspaces
 setupWorkspaces(monitors, {
-    { name = "term", persistent = true, layout = "scrolling" },
+    { name = "term", persistent = true, layout = "scrolling", column_width = 0.4 },
     { name = "web", persistent = true, layout = "monocle" },
-    { name = "games" },
+    { name = "games", layout = "monocle" },
     -- Second monitor
-    { name = "notes", monitor = 2 },
+    { name = "notes", monitor = 2 , layout = "scrolling", column_width = 0.8 },
     { name = "video", monitor = 2 },
     { name = "chat", layout = "monocle", monitor = 2 }
 })

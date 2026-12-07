@@ -128,18 +128,24 @@ for i = 1, 4 do
         mainMod .. " + ALT + " .. key,
         function ()
             local workspace = hl.get_active_workspace()
+            local dx, dy = resizeDims[i][1], resizeDims[i][2]
             if workspace.tiled_layout == "scrolling" then
-                if resizeDims[i][2] ~= 0 then
+                -- Scrolling workspaces on rotated monitors use direction = "down", so the
+                -- column axis is vertical: column size is the height, in-column size is the width.
+                local vertical = (hl.get_active_monitor().transform or 0) % 2 == 1
+                local columnDelta = vertical and dy or dx
+                local inColumnDelta = vertical and dx or dy
+                if inColumnDelta ~= 0 then
                     -- In column resizing is normal
-                    hl.dispatch(hl.dsp.window.resize({ x = resizeDims[i][1], y = resizeDims[i][2], relative = true }))
-                -- For scrolling, horizontal resizing is a column resize, but we just use preset column widths
-                elseif resizeDims[i][1] < 0 then
+                    hl.dispatch(hl.dsp.window.resize({ x = dx, y = dy, relative = true }))
+                -- Column resizes just use the preset column sizes
+                elseif columnDelta < 0 then
                     hl.dispatch(hl.dsp.layout("colresize -conf"))
                 else
                     hl.dispatch(hl.dsp.layout("colresize +conf"))
                 end
             else
-                hl.dispatch(hl.dsp.window.resize({ x = resizeDims[i][1], y = resizeDims[i][2], relative = true }))
+                hl.dispatch(hl.dsp.window.resize({ x = dx, y = dy, relative = true }))
             end
         end,
         { description = descriptionOp .. " window " .. descriptionDir, repeating = true }

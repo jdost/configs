@@ -76,8 +76,7 @@ take_screenshot() {
         --icon=$output \
         --expire-time=4000 \
         --transient \
-        "Screenshot taken" \
-        "$(basename $output) Copied to clipboard"
+        "Screenshot taken"
 }
 
 if [[ -z "${1:-}" ]]; then

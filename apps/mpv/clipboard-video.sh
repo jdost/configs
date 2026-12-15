@@ -63,8 +63,10 @@ else
     #   interactions
     (
         icon=$cmd
+        body=""
         if [[ "$icon" == "streamlink" ]]; then
             icon="gnome-twitch"
+            body="Use \`$cmd\` to watch $target"
         else
             icon="$data_dir/$(echo $target | md5sum | awk '{ print $1 }').jpg"
             if [[ ! -f "$icon" ]]; then
@@ -78,11 +80,11 @@ else
             --app-name=$cmd \
             --icon=$icon \
             --transient \
-            --action=launch=Open \
+            --action=launch=Watch \
             --wait \
             --expire-time=$PROMPT_TIMEOUT \
             "Open with $cmd" \
-            "Use \`$cmd\` to watch $target" \
+            "$body" \
         | while read -r action; do
             if [[ "$action" == "launch" ]]; then
                 echo "$(date +"%Y-%m-%d %H:%M:%S") $cmd: $target" >> $data_dir/videos.log

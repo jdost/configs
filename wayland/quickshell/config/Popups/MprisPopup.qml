@@ -8,7 +8,7 @@ DetailsPopup {
 
     property var player
 
-    timeout: 10000
+    timeout: 2000
     height: 72 + 10
 
     Rectangle {
@@ -37,7 +37,6 @@ DetailsPopup {
                 font.pixelSize: Config.em(1.1)
                 text: popup.player ? popup.player.trackTitle : ""
             }
-
         }
 
         Rectangle {
@@ -52,7 +51,6 @@ DetailsPopup {
                 font.pixelSize: Config.em(0.9)
                 text: popup.player ? popup.player.trackArtist : ""
             }
-
         }
 
         Row {
@@ -101,56 +99,51 @@ DetailsPopup {
                 icon: ""
                 visible: popup.player ? popup.player.canGoNext : false
             }
-
         }
-
-        component ControlButton: Rectangle {
-            id: root
-
-            property bool hover: false
-            property string icon
-
-            function trigger() {
-            }
-
-            color: hover ? U.rgba(200, 200, 200, 0.4) : U.rgba(200, 200, 200, 0)
-            implicitWidth: Config.em(1.4) + 4
-            implicitHeight: Config.em(1.4) + 4
-            radius: 6
-
-            Text {
-                y: 2 - Config.em(0.75)
-                x: 2 + Config.em(0.2)
-                font.pixelSize: Config.em(2)
-                color: U.rgba(255, 255, 255, 1)
-                text: icon
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.trigger();
-                }
-                onEntered: {
-                    hover = true;
-                }
-                onExited: {
-                    hover = false;
-                }
-            }
-
-            Behavior on color {
-                enabled: Config.animations
-                ColorAnimation {
-                    duration: 150
-                }
-
-            }
-
-        }
-
     }
 
+    component ControlButton: Rectangle {
+        id: root
+
+        property bool hover: false
+        property string icon
+
+        function trigger() {
+        }
+
+        color: hover ? U.rgba(200, 200, 200, 0.4) : U.rgba(200, 200, 200, 0)
+        implicitWidth: Config.em(1.4) + 4
+        implicitHeight: Config.em(1.4) + 4
+        radius: 6
+
+        Text {
+            y: 2 - Config.em(0.75)
+            x: 2 + Config.em(0.2)
+            font.pixelSize: Config.em(2)
+            color: U.rgba(255, 255, 255, 1)
+            text: icon
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                root.trigger();
+            }
+            onEntered: {
+                hover = true;
+            }
+            onExited: {
+                hover = false;
+            }
+        }
+
+        Behavior on color {
+            enabled: Config.animations
+            ColorAnimation {
+                duration: 150
+            }
+        }
+    }
 }

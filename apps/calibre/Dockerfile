@@ -8,6 +8,7 @@ RUN \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
+        libasound2t64 \
         libdeflate0 \
         libegl1 \
         libfontconfig1 \
@@ -30,6 +31,7 @@ RUN \
         libxkbfile1 \
         libxrandr2 \
         libxtst6 \
+        libgtk-3-0 \
         locales \
         tar \
         tzdata \
@@ -45,7 +47,7 @@ RUN \
 ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
-ARG VERSION=9.14.0
+ARG VERSION=9.20.0
 
 RUN mkdir -p /opt/calibre \
     && curl \

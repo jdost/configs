@@ -3,7 +3,10 @@
 set -euo pipefail
 
 interactive=/bin/true
+data_dir=/var/run/user/$UID/video-helper
 PROMPT_TIMEOUT=5000
+
+[[ ! -d "$data_dir" ]] && mkdir -p $data_dir
 
 # Handle the various circumstances for this being called
 if [[ "${CLIPBOARD_STATE:-}" == "data" ]]; then
@@ -62,11 +65,17 @@ else
         icon=$cmd
         if [[ "$icon" == "streamlink" ]]; then
             icon="gnome-twitch"
+        else
+            icon="$data_dir/$(echo $target | md5sum | awk '{ print $1 }').jpg"
+            if [[ ! -f "$icon" ]]; then
+                video_id=$(echo "$target" | cut -d"=" -f2)
+                curl -sL -o $icon "https://i.ytimg.com/vi/$video_id/maxresdefault.jpg"
+            fi
         fi
 
         sleep 0
         notify-send \
-            --app-name=$icon \
+            --app-name=$cmd \
             --icon=$icon \
             --transient \
             --action=launch=Open \
@@ -76,6 +85,7 @@ else
             "Use \`$cmd\` to watch $target" \
         | while read -r action; do
             if [[ "$action" == "launch" ]]; then
+                echo "$(date +"%Y-%m-%d %H:%M:%S") $cmd: $target" >> $data_dir/videos.log
                 exec $handler
             else
                 msg "Unknown action: $action"
